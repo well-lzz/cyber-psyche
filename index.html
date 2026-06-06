@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>想知道自己的精神状态嘛？</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace" aria-label="GitHub 精神状态分析器">
+        <div class="terminal-panel">
+          <div class="topbar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="topbar-title">cyber-psyche.inspect</span>
+          </div>
+
+          <div class="intro">
+            <p class="eyebrow">GitHub Behavior Inspector</p>
+            <h1>想知道自己的精神状态嘛？[愉快]</h1>
+            <p class="lede">
+              输入GitHub ID，即可知道当下自己的精神状态，不信试试？
+            </p>
+          </div>
+
+          <form class="search" id="scan-form">
+            <label for="username">GitHub ID</label>
+            <div class="search-row">
+              <input
+                id="username"
+                name="username"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="例如 well-lzz"
+                required
+              />
+              <button type="submit" id="scan-button">
+                <span class="button-icon" aria-hidden="true">↯</span>
+                <span>开始分析</span>
+              </button>
+            </div>
+            <p class="hint">只分析公开信息，不展示个人资料和原始记录。结果仅供娱乐。</p>
+          </form>
+        </div>
+
+        <aside class="signal-panel" aria-label="扫描状态">
+          <div class="matrix" id="matrix" aria-hidden="true"></div>
+          <div class="signal-card">
+            <span class="signal-label">SCAN STATUS</span>
+            <strong id="scan-status">等待输入</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section class="dashboard" id="dashboard" hidden>
+        <div class="dashboard-head">
+          <div>
+            <p class="eyebrow">Anonymous Cyber Roast</p>
+            <h2 id="dashboard-title">匿名赛博精神切片</h2>
+          </div>
+          <span class="source-pill" id="source-pill">local rules</span>
+        </div>
+
+        <div class="roast-layout">
+          <article class="cyber-card">
+            <div class="anonymous-orbit" aria-hidden="true">
+              <span></span>
+              <strong>ANON</strong>
+            </div>
+            <p class="eyebrow">AI 毒舌摘要</p>
+            <h3 id="persona-tag">等待分析</h3>
+            <p id="roast-comment">提交 ID 后，这里会出现一段匿名毒舌神回复。</p>
+            <div class="json-box" id="json-output"></div>
+          </article>
+
+          <article class="radar-panel">
+            <div class="panel-head">
+              <h3>精神雷达图</h3>
+              <span id="overall-score">--</span>
+            </div>
+            <svg class="radar" viewBox="0 0 420 420" role="img" aria-label="匿名评分雷达图">
+              <g class="radar-grid">
+                <polygon class="radar-ring" points="210,42 370,158 309,346 111,346 50,158"></polygon>
+                <polygon class="radar-ring" points="210,84 330,171 284,312 136,312 90,171"></polygon>
+                <polygon class="radar-ring" points="210,126 290,184 259,278 161,278 130,184"></polygon>
+                <line class="radar-axis" x1="210" y1="210" x2="210" y2="42"></line>
+                <line class="radar-axis" x1="210" y1="210" x2="370" y2="158"></line>
+                <line class="radar-axis" x1="210" y1="210" x2="309" y2="346"></line>
+                <line class="radar-axis" x1="210" y1="210" x2="111" y2="346"></line>
+                <line class="radar-axis" x1="210" y1="210" x2="50" y2="158"></line>
+              </g>
+              <polygon class="radar-shape" id="radar-shape" points="210,210 210,210 210,210 210,210 210,210"></polygon>
+              <circle class="radar-center" cx="210" cy="210" r="4"></circle>
+              <g class="radar-labels">
+                <text x="210" y="24" text-anchor="middle">格子纯度</text>
+                <text x="392" y="158" text-anchor="start">焦虑感</text>
+                <text x="330" y="380" text-anchor="middle">摸鱼</text>
+                <text x="90" y="380" text-anchor="middle">修仙</text>
+                <text x="28" y="158" text-anchor="end">花哨度</text>
+              </g>
+            </svg>
+          </article>
+        </div>
+
+        <div class="insight-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>疯狂指数</h3>
+              <span id="madness-score">--</span>
+            </div>
+            <p id="madness-text"></p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>敷衍程度</h3>
+              <span id="sloppy-score">--</span>
+            </div>
+            <p id="sloppy-text"></p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>焦虑状态</h3>
+              <span id="anxiety-score">--</span>
+            </div>
+            <p id="anxiety-text"></p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>摸鱼倾向</h3>
+              <span id="slack-score">--</span>
+            </div>
+            <p id="slack-text"></p>
+          </article>
+
+          <article class="panel wide">
+            <div class="panel-head">
+              <h3>语言花哨度</h3>
+              <span id="language-score">--</span>
+            </div>
+            <p id="language-text"></p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <template id="error-template">
+      <article class="error-box">
+        <h2>扫描失败</h2>
+        <p></p>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
