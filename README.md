@@ -49,7 +49,7 @@ F:\Github\start-local.ps1
 - 可选配置 `DEEPSEEK_MODEL`，默认使用 `deepseek-v4-flash`。
 - 如果没有 DeepSeek Key，也可以配置 `OPENAI_API_KEY` 作为备用。
 
-前端会先请求 `/api/analyze?username=xxx`。如果没有这个后端接口，会自动回落到浏览器直连 GitHub API。
+静态页面放在 `public/`，Vercel 会把它作为网站根路径发布。前端会先请求 `/api/analyze?username=xxx`。如果没有这个后端接口，会自动回落到浏览器直连 GitHub API。
 
 服务端不会把抓取到的原始用户资料返回给页面；页面也不会展示用户名、头像、Bio、仓库名或 commit 原文。
 

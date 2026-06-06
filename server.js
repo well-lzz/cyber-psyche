@@ -4,7 +4,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import handler from "./api/analyze.js";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = fileURLToPath(new URL("./public/", import.meta.url));
 const port = Number(process.env.PORT || 8787);
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",

@@ -18,7 +18,7 @@ export default async function handler(request, response) {
     response.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=1800");
     response.status(200).json({
       source: aiAnalysis?.provider || "server-rules",
-      analysis: aiAnalysis || localAnalysis,
+      analysis: sanitizeAnalysis(aiAnalysis || localAnalysis),
     });
   } catch (error) {
     response.status(error.status || 500).json({
@@ -187,6 +187,19 @@ function mergeDimensions(localDimensions, aiDimensions) {
       },
     ]),
   );
+}
+
+function sanitizeAnalysis(analysis) {
+  return {
+    persona: analysis.persona,
+    roast: analysis.roast,
+    scores: analysis.scores,
+    dimensions: analysis.dimensions,
+    summary: analysis.summary,
+    metrics: analysis.metrics,
+    languages: analysis.languages,
+    provider: analysis.provider,
+  };
 }
 
 function pickUser(user) {
