@@ -1,83 +1,132 @@
 # 赛博精神状态仪表盘
 
-输入 GitHub ID，基于公开资料、最近 Events 和公开 Repos 展示一个匿名化的娱乐调侃卡片。
+输入 GitHub ID，即可生成一张匿名化的“赛博精神状态”调侃卡片。
 
-页面会展示：
+它会根据 GitHub 公开行为信号，分析一个开发者近期的提交节奏、深夜活动、仓库痕迹、Issue/PR 动态和语言栈倾向，并用赛博朋克风格展示一份幽默、辛辣、但不当真的娱乐评价。
 
-- 0-100 的 JSON 评分
-- 格子纯度、代码焦虑感、润学/摸鱼指数、深夜修仙值、语言花哨度
-- DeepSeek / OpenAI 毒舌神回复
-- 赛博朋克 / Glassmorphism 风格卡片
-- 雷达图
+> 想知道自己的精神状态嘛？不信试试。
 
-## 本地预览
+## 项目亮点
 
-推荐本地代理预览，避免 GitHub 匿名 API 限流：
+- 匿名化分析 GitHub 公开行为，不展示用户身份和原始记录
+- 输出 0-100 的 JSON 评分
+- 生成五个维度的趣味分析：
+  - 格子纯度 / 肝度
+  - 代码焦虑感
+  - 润学 / 摸鱼指数
+  - 深夜修仙值
+  - 语言花哨度
+- 使用 DeepSeek 生成更有梗的毒舌评价
+- 赛博朋克暗黑视觉风格
+- Glassmorphism 卡片、ANON 匿名核心、雷达图可视化
 
-```powershell
-$env:GITHUB_TOKEN="你的 GitHub Token"
-$env:DEEPSEEK_API_KEY="你的 DeepSeek Key"
-node server.js
+## 分析依据
+
+项目只基于 GitHub 公开信息进行娱乐化分析，例如：
+
+- 最近公开动态
+- 公开仓库更新节奏
+- 公开 Commit Message 风格
+- Issue / PR 相关活动
+- 深夜提交或深夜活动痕迹
+- 仓库命名和语言栈分布
+
+不会读取私有仓库，也不需要用户登录 GitHub。
+
+## 隐私与匿名化
+
+页面不会展示用户名、头像、Bio、仓库名或 Commit 原文。
+
+服务端会把抓取到的公开数据转换成匿名化评分、维度解释和调侃文案，再返回给前端展示。这个项目关注的是“公开行为模式带来的娱乐效果”，不是展示个人资料。
+
+## 技术架构
+
+```text
+public/
+  index.html      页面结构
+  styles.css      赛博朋克 UI 样式
+  script.js       前端交互、API 请求、雷达图渲染
+
+api/
+  analyze.js      Vercel Serverless Function
+
+server.js         本地开发预览服务
+vercel.json       Vercel 部署配置
 ```
 
-然后访问 `http://localhost:8787`。不要直接打开 `file:///F:/Github/index.html`，那样会绕过代理并触发匿名限流。
+整体架构：
 
-如果终端当前不在项目目录，先执行：
+```text
+静态前端 + Serverless API 代理
+```
+
+前端负责页面展示和交互。后端 API 负责请求 GitHub API、调用 DeepSeek、处理匿名化结果，并避免把 Token 暴露到浏览器。
+
+## 环境变量
+
+生产环境需要在部署平台配置：
+
+```text
+GITHUB_TOKEN=你的 GitHub Token
+DEEPSEEK_API_KEY=你的 DeepSeek API Key
+DEEPSEEK_MODEL=deepseek-v4-flash
+```
+
+可选备用：
+
+```text
+OPENAI_API_KEY=你的 OpenAI API Key
+OPENAI_MODEL=gpt-5.4-mini
+```
+
+不要把真实 Token 或 API Key 写进代码，也不要提交到 GitHub。只放在 Vercel 等部署平台的 Environment Variables 中。
+
+## 部署到 Vercel
+
+1. Fork 或克隆本项目。
+2. 将代码推送到自己的 GitHub 仓库。
+3. 登录 Vercel，选择 `Add New Project`。
+4. 导入该 GitHub 仓库。
+5. Framework Preset 选择 `Other`。
+6. Build Command 留空。
+7. Output Directory 留空。
+8. 在 Environment Variables 中添加：
+   - `GITHUB_TOKEN`
+   - `DEEPSEEK_API_KEY`
+   - `DEEPSEEK_MODEL`
+9. 点击 Deploy。
+10. 部署完成后，使用 Vercel 生成的公网域名访问项目。
+
+## 本地开发
 
 ```powershell
 Set-Location F:\Github
+$env:GITHUB_TOKEN="你的 GitHub Token"
+$env:DEEPSEEK_API_KEY="你的 DeepSeek API Key"
+node server.js
 ```
 
-PowerShell 里也可以直接运行：
+然后访问本地服务地址进行调试。
+
+也可以运行：
 
 ```powershell
 F:\Github\start-local.ps1
 ```
 
-没有 Token 时也能启动服务，但 GitHub 仍可能返回 rate limit。
+## 视觉风格
 
-## 稳定上线方案
+整体采用深色黑底、荧光绿主色和终端命令行质感，结合磨砂玻璃卡片、渐变玫红虚线环、ANON 匿名核心、荧光雷达图和赛博科技背景，形成一种“认真胡说八道”的仪式感。
 
-`localhost` 只能在你自己的电脑上打开，别人访问不了。GitHub Pages 也只能托管静态页面，不能安全保存 OpenAI API Key 或 GitHub Token。
+## 安全说明
 
-推荐生产方案：GitHub 托管代码，Vercel 托管网站和 `/api/analyze` serverless function。
+- GitHub Token 只用于服务端请求 GitHub API，提升请求额度。
+- DeepSeek API Key 只用于服务端生成调侃文案。
+- 前端不会包含任何密钥。
+- API 返回结果已经做匿名化处理，不返回仓库名、Commit 原文等原始记录。
 
-本项目已包含 `api/analyze.js`：
+## 免责声明
 
-- 配置 `GITHUB_TOKEN` 后，服务端请求 GitHub API，额度比匿名请求稳定很多。
-- 配置 `DEEPSEEK_API_KEY` 后，服务端会调用 DeepSeek Chat Completions API 生成匿名毒舌评语。
-- 可选配置 `DEEPSEEK_MODEL`，默认使用 `deepseek-v4-flash`。
-- 如果没有 DeepSeek Key，也可以配置 `OPENAI_API_KEY` 作为备用。
+本项目仅供娱乐。
 
-静态页面放在 `public/`，Vercel 会把它作为网站根路径发布。前端会先请求 `/api/analyze?username=xxx`。如果没有这个后端接口，会自动回落到浏览器直连 GitHub API。
-
-服务端不会把抓取到的原始用户资料返回给页面；页面也不会展示用户名、头像、Bio、仓库名或 commit 原文。
-
-## GitHub 账号上线
-
-把代码推到自己的 GitHub 仓库，再用 Vercel 导入该仓库：
-
-1. 新建 GitHub 仓库，例如 `cyber-psyche-dashboard`。
-2. 推送本目录代码。
-3. 在 Vercel 导入这个 GitHub 仓库。
-4. 在 Vercel 项目环境变量里添加 `GITHUB_TOKEN`，这是稳定访问 GitHub API 的关键。
-5. 如果要 AI 润色，再添加 `DEEPSEEK_API_KEY`。
-6. 可选添加 `DEEPSEEK_MODEL`，默认是 `deepseek-v4-flash`。
-7. 也可以添加 `OPENAI_API_KEY` 作为备用。
-8. 部署完成后，把 Vercel 给出的域名发给别人，而不是 `localhost`。
-
-环境变量可参考 `.env.example`。
-
-## 为什么别人打不开 localhost
-
-`http://localhost:8787` 指的是“访问者自己的电脑”。你电脑上启动了服务，不代表别人电脑上也有这个服务。公开访问必须使用 Vercel 这类线上域名，例如：
-
-```text
-https://your-project.vercel.app
-```
-
-## 注意
-
-结果只基于公开数据，且是娱乐化表达，不构成心理健康判断。
-
-不要把 GitHub Token、DeepSeek Key 或 OpenAI Key 写进代码，也不要提交到 GitHub。只放在本地环境变量或 Vercel 环境变量里。
+所有评分、标签和评语都不代表真实心理状态，不构成心理健康判断，也不应用于评价个人能力、职业表现或人格特征。
