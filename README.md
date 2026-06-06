@@ -6,6 +6,10 @@
 
 > 想知道自己的精神状态嘛？不信试试。
 
+## 在线体验
+
+[https://cyber-psyche.vercel.app](https://cyber-psyche.vercel.app)
+
 ## 项目亮点
 
 - 匿名化分析 GitHub 公开行为，不展示用户身份和原始记录
